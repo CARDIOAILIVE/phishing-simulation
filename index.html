@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phishing Simulation - Cardio AI</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            padding: 20px 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .logo {
+            color: #002060;
+            font-size: 2em;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 1.2em;
+        }
+
+        .score-panel {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-around;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .score-item {
+            text-align: center;
+        }
+
+        .score-number {
+            font-size: 2em;
+            font-weight: bold;
+            color: #002060;
+        }
+
+        .score-label {
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .email-container {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .email-toolbar {
+            background: #f5f5f5;
+            padding: 10px 20px;
+            border-bottom: 1px solid #ddd;
+            display: flex;
+            gap: 10px;
+        }
+
+        .email-button {
+            background: white;
+            border: 1px solid #ddd;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .email-button:hover {
+            background: #f0f0f0;
+        }
+
+        .email-header {
+            background: white;
+            padding: 20px;
+            border-bottom: 2px solid #f5f5f5;
+        }
+
+        .email-field {
+            margin-bottom: 12px;
+            font-size: 0.95em;
+            display: flex;
+        }
+
+        .email-label {
+            font-weight: bold;
+            min-width: 80px;
+            color: #666;
+        }
+
+        .email-value {
+            color: #333;
+        }
+
+        .email-subject {
+            font-size: 1.1em;
+            font-weight: bold;
+            color: #002060;
+        }
+
+        .email-body {
+            padding: 30px;
+            line-height: 1.8;
+            color: #333;
+        }
+
+        .email-link {
+            color: #0066cc;
+            text-decoration: underline;
+            cursor: pointer;
+        }
+
+        .email-link:hover {
+            color: #003366;
+        }
+
+        .email-attachment {
+            background: #f5f5f5;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .attachment-icon {
+            font-size: 2em;
+        }
+
+        .attachment-info {
+            flex-grow: 1;
+        }
+
+        .attachment-name {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .attachment-size {
+            font-size: 0.85em;
+            color: #666;
+        }
+
+        .action-buttons {
+            background: white;
+            padding: 20px;
+            border-radius: 0 0 10px 10px;
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+
+        .action-btn {
+            padding: 15px 40px;
+            border: none;
+            border-radius: 25px;
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-legitimate {
+            background: #4caf50;
+            color: white;
+        }
+
+        .btn-legitimate:hover {
+            background: #45a049;
+            transform: scale(1.05);
+        }
+
+        .btn-phishing {
+            background: #f44336;
+            color: white;
+        }
+
+        .btn-phishing:hover {
+            background: #da190b;
+            transform: scale(1.05);
+        }
+
+        .feedback-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .feedback-modal.show {
+            display: flex;
+        }
+
+        .feedback-content {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            max-width: 600px;
+            text-align: center;
+            animation: slideUp 0.3s;
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .feedback-icon {
+            font-size: 5em;
+            margin-bottom: 20px;
+        }
+
+        .feedback-title {
+            font-size: 2em;
+            margin-bottom: 15px;
+            color: #002060;
+        }
+
+        .feedback-message {
+            font-size: 1.1em;
+            line-height: 1.6;
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .red-flags-list {
+            text-align: left;
+            background: #f5f5f5;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+
+        .red-flags-list h3 {
+            color: #f44336;
+            margin-bottom: 15px;
+        }
+
+        .red-flags-list ul {
+            list-style-type: none;
+            padding-left: 0;
+        }
+
+        .red-flags-list li {
+            padding: 8px 0;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .red-flags-list li:before {
+            content: "🚩 ";
+            margin-right: 8px;
+        }
+
+        .btn-continue {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 15px 40px;
+            border: none;
+            border-radius: 25px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .btn-continue:hover {
+            transform: scale(1.05);
+        }
+
+        .results-screen {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            text-align: center;
+        }
+
+        .results-icon {
+            font-size: 5em;
+            margin-bottom: 20px;
+        }
+
+        .results-title {
+            font-size: 2.5em;
+            color: #002060;
+            margin-bottom: 20px;
+        }
+
+        .results-score {
+            font-size: 3em;
+            font-weight: bold;
+            margin: 20px 0;
+        }
+
+        .score-excellent {
+            color: #4caf50;
+        }
+
+        .score-good {
+            color: #ff9800;
+        }
+
+        .score-needs-improvement {
+            color: #f44336;
+        }
+
+        .results-breakdown {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .breakdown-item {
+            background: #f5f5f5;
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        .breakdown-number {
+            font-size: 2.5em;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .breakdown-label {
+            color: #666;
+        }
+
+        .certificate {
+            border: 10px solid #002060;
+            padding: 30px;
+            margin: 30px 0;
+            background: white;
+        }
+
+        @media (max-width: 768px) {
+            .results-breakdown {
+                grid-template-columns: 1fr;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo">🎣 PHISHING SIMULATION</div>
+            <div class="subtitle">Test Your Ability to Spot Phishing Emails</div>
+        </div>
+
+        <div class="score-panel" id="score-panel">
+            <div class="score-item">
+                <div class="score-number" id="current-email">1</div>
+                <div class="score-label">Email #</div>
+            </div>
+            <div class="score-item">
+                <div class="score-number" style="color: #4caf50;" id="correct-count">0</div>
+                <div class="score-label">Correct</div>
+            </div>
+            <div class="score-item">
+                <div class="score-number" style="color: #f44336;" id="incorrect-count">0</div>
+                <div class="score-label">Incorrect</div>
+            </div>
+            <div class="score-item">
+                <div class="score-number" id="emails-remaining">10</div>
+                <div class="score-label">Remaining</div>
+            </div>
+        </div>
+
+        <div id="email-display">
+            <!-- Email templates will be inserted here -->
+        </div>
+
+        <div class="feedback-modal" id="feedback-modal">
+            <div class="feedback-content" id="feedback-content">
+                <!-- Feedback will be inserted here -->
+            </div>
+        </div>
+
+        <div id="results-screen" style="display: none;">
+            <!-- Results will be displayed here -->
+        </div>
+    </div>
+
+    <script>
+        const emails = [
+            {
+                id: 1,
+                isPhishing: true,
+                from: "IT-Security@cardio-ai-verify.com",
+                to: "employees@cardioailive.com",
+                subject: "URGENT: Account Verification Required",
+                body: `Dear Employee,
+
+We have detected unusual activity on your account. For security reasons, you must verify your credentials immediately.
+
+Click here to verify your account: http://cardio-ai-verify.suspicious-site.com/login
+
+Please provide:
+- Your username and password
+- Social Security Number
+- Date of birth
+
+Failure to verify within 24 hours will result in permanent account suspension.
+
+Best regards,
+IT Security Team`,
+                redFlags: [
+                    "Suspicious sender domain (cardio-ai-verify.com instead of cardioailive.com)",
+                    "Creates urgency with threats of account suspension",
+                    "Requests sensitive information (password, SSN)",
+                    "Suspicious link to external domain",
+                    "Generic greeting ('Dear Employee')",
+                    "Poor grammar and threatening language"
+                ]
+            },
+            {
+                id: 2,
+                isPhishing: false,
+                from: "hr@cardioailive.com",
+                to: "jane.smith@cardioailive.com",
+                subject: "Benefits Enrollment Period Begins Next Week",
+                body: `Hi Jane,
+
+This is a reminder that our annual benefits enrollment period begins next Monday, January 15th.
+
+You can review your options and make changes by logging into your employee portal at https://portal.cardioailive.com with your existing credentials.
+
+Key dates to remember:
+- Enrollment opens: January 15
+- Enrollment closes: January 31
+- Changes effective: February 1
+
+If you have questions, please contact HR at extension 1234 or hr@cardioailive.com.
+
+Best regards,
+Human Resources Department
+Cardio AI, Inc.`,
+                redFlags: []
+            },
+            {
+                id: 3,
+                isPhishing: true,
+                from: "payroll@cardio-ai.com",
+                to: "all-employees@cardioailive.com",
+                subject: "Important: Update Your Direct Deposit Information",
+                body: `Dear Valued Team Member,
+
+We are updating our payroll system. All employees must verify their direct deposit information to ensure uninterrupted payment.
+
+CLICK HERE to update your banking information: http://bit.ly/cardio-banking
+
+You will need to provide:
+- Full name and employee ID
+- Bank account number and routing number
+- Social Security Number for verification
+
+This must be completed by end of day Friday or your next paycheck may be delayed.
+
+Payroll Department`,
+                attachment: {
+                    name: "Direct_Deposit_Form.exe",
+                    size: "2.3 MB"
+                },
+                redFlags: [
+                    "Slightly misspelled domain (cardio-ai.com instead of cardioailive.com)",
+                    "Shortened URL (bit.ly) hides real destination",
+                    "Requests banking information and SSN via email",
+                    "Creates urgency with threat of delayed paycheck",
+                    "Suspicious attachment (.exe file)",
+                    "Generic greeting without personalization"
+                ]
+            },
+            {
+                id: 4,
+                isPhishing: false,
+                from: "security@cardioailive.com",
+                to: "all-staff@cardioailive.com",
+                subject: "Reminder: Complete Annual Security Awareness Training",
+                body: `Hello Team,
+
+This is a friendly reminder that all employees must complete the Annual Security Awareness Training by the end of this month.
+
+To access the training:
+1. Log into the training portal at https://training.cardioailive.com
+2. Click on "Security Awareness Training 2026"
+3. Complete all modules and the final assessment
+
+The training takes approximately 1 hour to complete. If you have already completed it, thank you!
+
+If you have technical issues accessing the portal, please contact IT Support at itsupport@cardioailive.com or extension 5678.
+
+Thank you for your cooperation in keeping Cardio AI secure.
+
+Best regards,
+Security Team
+Cardio AI, Inc.`,
+                redFlags: []
+            },
+            {
+                id: 5,
+                isPhishing: true,
+                from: "Amazon-Security@amaz0n.com",
+                to: "personal-email@example.com",
+                subject: "Your Amazon account has been locked",
+                body: `Dear Valued Customer,
+
+Your Amazon account has been temporarily locked due to suspicious activity. We detected an unauthorized login attempt from an unknown location.
+
+To unlock your account and secure your orders, please verify your identity immediately:
+
+VERIFY NOW: http://amazon-verify-secure.com/unlock
+
+You will need to confirm:
+- Your email and password
+- Credit card information on file
+- Answer security questions
+
+If you do not verify within 12 hours, your account will be permanently closed and pending orders cancelled.
+
+Thank you for your understanding.
+Amazon Security Team`,
+                redFlags: [
+                    "Misspelled domain (amaz0n.com with zero instead of 'o')",
+                    "Creates panic with account lockout threat",
+                    "Requests password and credit card information",
+                    "External link to non-Amazon domain",
+                    "Threatens permanent closure and order cancellation",
+                    "Received at personal email for work computer (social engineering)"
+                ]
+            },
+            {
+                id: 6,
+                isPhishing: true,
+                from: "ceo@cardio-ai-inc.com",
+                to: "accounting@cardioailive.com",
+                subject: "Urgent Wire Transfer Needed",
+                body: `Hello,
+
+I'm in meetings all day but need your help with an urgent matter. We need to send a wire transfer to a new vendor for an important project.
+
+Please wire $45,000 to this account immediately:
+
+Bank: International Trust Bank
+Account: 9876543210
+Routing: 123456789
+Account Name: Global Medical Solutions LLC
+
+This is time-sensitive for a critical partnership deal. Please confirm once complete.
+
+Do not discuss this with anyone as the deal is confidential.
+
+Thanks,
+Sampson Kontomah
+CEO, Cardio AI`,
+                redFlags: [
+                    "Suspicious sender domain (cardio-ai-inc.com instead of cardioailive.com)",
+                    "CEO making unusual direct request to accounting",
+                    "Requests immediate large wire transfer",
+                    "Creates urgency and secrecy ('don't discuss with anyone')",
+                    "Asks to bypass normal approval processes",
+                    "Whale phishing attack (targeting executives/finance)"
+                ]
+            },
+            {
+                id: 7,
+                isPhishing: false,
+                from: "tech-team@cardioailive.com",
+                to: "engineering@cardioailive.com",
+                subject: "Scheduled System Maintenance - Saturday 2AM-6AM",
+                body: `Hi Engineering Team,
+
+This is advance notice of scheduled system maintenance this Saturday, January 20th, from 2:00 AM to 6:00 AM EST.
+
+During this maintenance window:
+- Development and staging environments will be unavailable
+- Production systems will remain operational
+- Database backups will be performed
+- Security patches will be applied
+
+If you need to access dev/staging during this time, please let me know by EOD Thursday and we can reschedule.
+
+The maintenance window may complete earlier than 6 AM. I'll send an all-clear email when systems are back online.
+
+Questions? Reply to this email or ping me on Slack.
+
+Best,
+Marcus Chen
+VP Engineering
+Cardio AI, Inc.`,
+                redFlags: []
+            },
+            {
+                id: 8,
+                isPhishing: true,
+                from: "notification@microsoft-team.com",
+                to: "user@cardioailive.com",
+                subject: "You have 3 new messages in Microsoft Teams",
+                body: `You have 3 unread messages waiting in Microsoft Teams.
+
+From: Sarah Johnson - "Can you review this document?"
+From: IT Admin - "System update required"
+From: Michael Peters - "Meeting reschedule request"
+
+Click here to read your messages: http://teams-microsoft-login.com/messages
+
+If you don't read these messages within 24 hours, they will be automatically deleted.
+
+Microsoft Teams Notification Service`,
+                redFlags: [
+                    "Suspicious sender domain (microsoft-team.com)",
+                    "External link to non-Microsoft domain",
+                    "Threat of message deletion (creating urgency)",
+                    "Legitimate Microsoft Teams would use in-app notifications",
+                    "Generic notification style",
+                    "Trying to steal Microsoft credentials"
+                ]
+            },
+            {
+                id: 9,
+                isPhishing: true,
+                from: "dr.johnson@hospital-cardiology.com",
+                to: "clinical-staff@cardioailive.com",
+                subject: "Urgent Patient Consultation Needed",
+                body: `Dear Colleague,
+
+I have a critical patient case that requires immediate consultation. The patient's echo results are concerning and I need a second opinion.
+
+I've uploaded the patient records to this secure portal:
+https://medical-records-share.net/urgent/patient-12345
+
+Login credentials:
+Username: cardio_ai_consultant
+Password: TempPass2026!
+
+Please review the case and call me ASAP at the number in the file.
+
+Time is critical.
+
+Dr. James Johnson, MD
+Cardiology Department`,
+                attachment: {
+                    name: "Patient_Records_URGENT.zip",
+                    size: "15.2 MB"
+                },
+                redFlags: [
+                    "Unknown external sender requesting urgent action",
+                    "Sharing patient records through non-secure external site (HIPAA violation)",
+                    "Providing login credentials in email (security violation)",
+                    "Suspicious external domain for medical records",
+                    "Large attachment from unknown sender",
+                    "Creates urgency without proper verification channels"
+                ]
+            },
+            {
+                id: 10,
+                isPhishing: false,
+                from: "training@cardioailive.com",
+                to: "new-employees@cardioailive.com",
+                subject: "Welcome to Cardio AI - Your First Week Schedule",
+                body: `Welcome to Cardio AI!
+
+We're excited to have you join our team. Here's your schedule for your first week:
+
+Monday:
+- 9:00 AM: New Hire Orientation (Conference Room A)
+- 1:00 PM: IT Setup and Equipment Distribution
+- 3:00 PM: Meet your manager
+
+Tuesday:
+- 10:00 AM: Benefits Overview
+- 2:00 PM: Security and Compliance Training
+
+Wednesday-Friday:
+- Department-specific training and onboarding
+
+Please log into the employee portal at https://portal.cardioailive.com to complete your new hire paperwork before your start date.
+
+If you have questions, contact HR at hr@cardioailive.com or call (555) 123-4567.
+
+Looking forward to working with you!
+
+Best regards,
+Human Resources
+Cardio AI, Inc.`,
+                redFlags: []
+            }
+        ];
+
+        let currentEmailIndex = 0;
+        let correctAnswers = 0;
+        let incorrectAnswers = 0;
+
+        function displayEmail(emailIndex) {
+            const email = emails[emailIndex];
+            const emailDisplay = document.getElementById('email-display');
+
+            let attachmentHTML = '';
+            if (email.attachment) {
+                attachmentHTML = `
+                    <div class="email-attachment">
+                        <div class="attachment-icon">📎</div>
+                        <div class="attachment-info">
+                            <div class="attachment-name">${email.attachment.name}</div>
+                            <div class="attachment-size">${email.attachment.size}</div>
+                        </div>
+                        <button class="email-button" onclick="alert('This is a simulation. Never download suspicious attachments!')">Download</button>
+                    </div>
+                `;
+            }
+
+            emailDisplay.innerHTML = `
+                <div class="email-container">
+                    <div class="email-toolbar">
+                        <button class="email-button">📥 Inbox</button>
+                        <button class="email-button">↩️ Reply</button>
+                        <button class="email-button">↪️ Forward</button>
+                        <button class="email-button">🗑️ Delete</button>
+                    </div>
+                    <div class="email-header">
+                        <div class="email-field">
+                            <span class="email-label">From:</span>
+                            <span class="email-value">${email.from}</span>
+                        </div>
+                        <div class="email-field">
+                            <span class="email-label">To:</span>
+                            <span class="email-value">${email.to}</span>
+                        </div>
+                        <div class="email-field">
+                            <span class="email-label">Subject:</span>
+                            <span class="email-subject">${email.subject}</span>
+                        </div>
+                    </div>
+                    <div class="email-body">
+                        ${email.body.replace(/\n/g, '<br>')}
+                        ${attachmentHTML}
+                    </div>
+                </div>
+                <div class="action-buttons">
+                    <button class="action-btn btn-legitimate" onclick="submitAnswer(false)">
+                        ✅ This is Legitimate
+                    </button>
+                    <button class="action-btn btn-phishing" onclick="submitAnswer(true)">
+                        🚫 This is Phishing
+                    </button>
+                </div>
+            `;
+
+            updateScorePanel();
+        }
+
+        function submitAnswer(userSaysPhishing) {
+            const email = emails[currentEmailIndex];
+            const isCorrect = userSaysPhishing === email.isPhishing;
+
+            if (isCorrect) {
+                correctAnswers++;
+                showFeedback(true, email);
+            } else {
+                incorrectAnswers++;
+                showFeedback(false, email);
+            }
+        }
+
+        function showFeedback(isCorrect, email) {
+            const modal = document.getElementById('feedback-modal');
+            const content = document.getElementById('feedback-content');
+
+            let feedbackHTML;
+
+            if (isCorrect && email.isPhishing) {
+                let redFlagsHTML = '';
+                if (email.redFlags.length > 0) {
+                    redFlagsHTML = `
+                        <div class="red-flags-list">
+                            <h3>🚩 Red Flags You Spotted:</h3>
+                            <ul>
+                                ${email.redFlags.map(flag => `<li>${flag}</li>`).join('')}
+                            </ul>
+                        </div>
+                    `;
+                }
+
+                feedbackHTML = `
+                    <div class="feedback-icon">✅</div>
+                    <div class="feedback-title">Correct! This is Phishing</div>
+                    <div class="feedback-message">
+                        Great job! You correctly identified this as a phishing email.
+                    </div>
+                    ${redFlagsHTML}
+                    <button class="btn-continue" onclick="nextEmail()">Continue →</button>
+                `;
+            } else if (isCorrect && !email.isPhishing) {
+                feedbackHTML = `
+                    <div class="feedback-icon">✅</div>
+                    <div class="feedback-title">Correct! This is Legitimate</div>
+                    <div class="feedback-message">
+                        Well done! This was a legitimate email from Cardio AI staff. It had proper sender address, professional content, and didn't request sensitive information.
+                    </div>
+                    <button class="btn-continue" onclick="nextEmail()">Continue →</button>
+                `;
+            } else if (!isCorrect && email.isPhishing) {
+                let redFlagsHTML = `
+                    <div class="red-flags-list">
+                        <h3>🚩 Red Flags You Missed:</h3>
+                        <ul>
+                            ${email.redFlags.map(flag => `<li>${flag}</li>`).join('')}
+                        </ul>
+                    </div>
+                `;
+
+                feedbackHTML = `
+                    <div class="feedback-icon">❌</div>
+                    <div class="feedback-title">Incorrect - This Was Phishing!</div>
+                    <div class="feedback-message">
+                        This was actually a phishing email. Here's what you should have noticed:
+                    </div>
+                    ${redFlagsHTML}
+                    <div class="feedback-message" style="margin-top: 20px;">
+                        <strong>⚠️ In a real scenario, clicking this email's links could have:</strong><br>
+                        • Stolen your credentials<br>
+                        • Infected your computer with malware<br>
+                        • Compromised patient data<br>
+                        • Led to a data breach
+                    </div>
+                    <button class="btn-continue" onclick="nextEmail()">Continue →</button>
+                `;
+            } else {
+                feedbackHTML = `
+                    <div class="feedback-icon">❌</div>
+                    <div class="feedback-title">Incorrect - This Was Legitimate</div>
+                    <div class="feedback-message">
+                        This was actually a legitimate email from Cardio AI. While it's good to be cautious, this email had:<br><br>
+                        ✓ Correct sender domain (@cardioailive.com)<br>
+                        ✓ Professional formatting<br>
+                        ✓ No requests for sensitive information<br>
+                        ✓ Links to official Cardio AI systems<br>
+                        ✓ Appropriate business context
+                    </div>
+                    <div class="feedback-message" style="margin-top: 20px;">
+                        <strong>💡 Tip:</strong> If you're ever unsure, you can verify by contacting the sender through official channels or forwarding to security@cardioailive.com for review.
+                    </div>
+                    <button class="btn-continue" onclick="nextEmail()">Continue →</button>
+                `;
+            }
+
+            content.innerHTML = feedbackHTML;
+            modal.classList.add('show');
+        }
+
+        function nextEmail() {
+            document.getElementById('feedback-modal').classList.remove('show');
+            currentEmailIndex++;
+
+            if (currentEmailIndex < emails.length) {
+                displayEmail(currentEmailIndex);
+            } else {
+                showResults();
+            }
+        }
+
+        function updateScorePanel() {
+            document.getElementById('current-email').textContent = currentEmailIndex + 1;
+            document.getElementById('correct-count').textContent = correctAnswers;
+            document.getElementById('incorrect-count').textContent = incorrectAnswers;
+            document.getElementById('emails-remaining').textContent = emails.length - currentEmailIndex;
+        }
+
+        function showResults() {
+            document.getElementById('score-panel').style.display = 'none';
+            document.getElementById('email-display').style.display = 'none';
+
+            const totalEmails = emails.length;
+            const percentage = Math.round((correctAnswers / totalEmails) * 100);
+            
+            let scoreClass, resultIcon, resultMessage, recommendation;
+
+            if (percentage >= 90) {
+                scoreClass = 'score-excellent';
+                resultIcon = '🏆';
+                resultMessage = 'Excellent! You\'re a Phishing Detection Expert!';
+                recommendation = 'Your awareness is outstanding. You correctly identified phishing threats and legitimate emails. Keep up the great work!';
+            } else if (percentage >= 70) {
+                scoreClass = 'score-good';
+                resultIcon = '👍';
+                resultMessage = 'Good Job! You Passed';
+                recommendation = 'You demonstrated good phishing awareness. Review the red flags you missed to strengthen your detection skills further.';
+            } else {
+                scoreClass = 'score-needs-improvement';
+                resultIcon = '⚠️';
+                resultMessage = 'Needs Improvement';
+                recommendation = 'Additional training recommended. Please review the phishing red flags and consider retaking this simulation.';
+            }
+
+            const resultsHTML = `
+                <div class="results-screen">
+                    <div class="results-icon">${resultIcon}</div>
+                    <div class="results-title">${resultMessage}</div>
+                    <div class="results-score ${scoreClass}">${percentage}%</div>
+                    
+                    <div class="results-breakdown">
+                        <div class="breakdown-item">
+                            <div class="breakdown-number" style="color: #4caf50;">${correctAnswers}</div>
+                            <div class="breakdown-label">Correct Answers</div>
+                        </div>
+                        <div class="breakdown-item">
+                            <div class="breakdown-number" style="color: #f44336;">${incorrectAnswers}</div>
+                            <div class="breakdown-label">Incorrect Answers</div>
+                        </div>
+                        <div class="breakdown-item">
+                            <div class="breakdown-number" style="color: #002060;">${totalEmails}</div>
+                            <div class="breakdown-label">Total Emails</div>
+                        </div>
+                    </div>
+
+                    <p style="margin: 20px 0; font-size: 1.1em; line-height: 1.6;">${recommendation}</p>
+
+                    ${percentage >= 70 ? `
+                        <div class="certificate" style="margin: 30px 0;">
+                            <div style="font-size: 2em; margin-bottom: 20px;">🎓</div>
+                            <h2 style="color: #002060;">Certificate of Completion</h2>
+                            <p style="margin: 20px 0;">This certifies that</p>
+                            <h3 style="color: #002060; margin: 20px 0;">[Employee Name]</h3>
+                            <p>has successfully completed the</p>
+                            <h3 style="margin: 20px 0;">Phishing Simulation Training</h3>
+                            <p>Score: <strong>${percentage}%</strong></p>
+                            <p>Date: <strong>${new Date().toLocaleDateString()}</strong></p>
+                            <p>Certificate #: <strong>PHISH-${Math.random().toString(36).substr(2, 9).toUpperCase()}</strong></p>
+                        </div>
+                        <button class="btn-continue" onclick="window.print()">Print Certificate</button>
+                    ` : ''}
+
+                    <button class="btn-continue" style="margin-top: 20px;" onclick="restartSimulation()">Retake Simulation</button>
+                    <button class="btn-continue" style="margin-top: 20px; margin-left: 10px; background: #666;" onclick="returnToPortal()">Return to Portal</button>
+                </div>
+            `;
+
+            document.getElementById('results-screen').innerHTML = resultsHTML;
+            document.getElementById('results-screen').style.display = 'block';
+        }
+
+        function restartSimulation() {
+            currentEmailIndex = 0;
+            correctAnswers = 0;
+            incorrectAnswers = 0;
+            
+            document.getElementById('score-panel').style.display = 'flex';
+            document.getElementById('email-display').style.display = 'block';
+            document.getElementById('results-screen').style.display = 'none';
+            
+            displayEmail(0);
+        }
+
+        function returnToPortal() {
+            window.location.href = 'training_portal.html';
+        }
+
+        // Initialize
+        displayEmail(0);
+    </script>
+</body>
+</html>
